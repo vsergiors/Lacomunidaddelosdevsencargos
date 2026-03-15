@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>La Comunidad De Los Devs</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial;
+}
+
+body{
+background:linear-gradient(135deg,#020617,#0f172a);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:40px;
+}
+
+.container{
+width:520px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(25px);
+border-radius:25px;
+padding:40px;
+box-shadow:0 30px 80px rgba(0,0,0,0.7);
+}
+
+h1{
+text-align:center;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+font-size:13px;
+opacity:0.7;
+margin-bottom:25px;
+}
+
+.progress{
+height:6px;
+background:#1e293b;
+border-radius:10px;
+overflow:hidden;
+margin-bottom:25px;
+}
+
+.bar{
+height:100%;
+width:33%;
+background:#3b82f6;
+transition:0.4s;
+}
+
+.step{
+display:none;
+}
+
+.step.active{
+display:block;
+}
+
+label{
+display:block;
+margin-top:15px;
+font-size:14px;
+opacity:0.9;
+}
+
+input,select,textarea{
+width:100%;
+padding:12px;
+margin-top:6px;
+border-radius:12px;
+border:none;
+background:rgba(255,255,255,0.1);
+color:white;
+outline:none;
+}
+
+textarea{
+resize:none;
+height:90px;
+}
+
+select option{
+color:black;
+}
+
+.buttons{
+margin-top:20px;
+display:flex;
+gap:10px;
+}
+
+button{
+flex:1;
+padding:12px;
+border:none;
+border-radius:12px;
+background:#3b82f6;
+color:white;
+cursor:pointer;
+font-size:15px;
+}
+
+button:hover{
+background:#2563eb;
+}
+
+.hidden{
+display:none;
+}
+
+.success{
+text-align:center;
+display:none;
+}
+
+.footer{
+margin-top:20px;
+text-align:center;
+font-size:12px;
+opacity:0.6;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>La Comunidad De Los Devs</h1>
+<div class="subtitle">Solicitud de servicios</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<form id="form">
+
+<!-- PASO 1 -->
+
+<div class="step active">
+
+<label>Nombre</label>
+<input type="text" id="nombre" required>
+
+<label>Correo</label>
+<input type="email" id="correo" required>
+
+<label>Usuario de Discord</label>
+<input type="text" id="discord">
+
+</div>
+
+<!-- PASO 2 -->
+
+<div class="step">
+
+<label>Servicio solicitado</label>
+
+<select id="servicio">
+
+<option>HTML</option>
+<option>CSS</option>
+<option>JavaScript</option>
+<option>Web completa</option>
+<option>Python</option>
+<option>Bot de Discord</option>
+<option>Config plugin Minecraft</option>
+<option>Ayuda servidor Minecraft</option>
+<option>Ayuda network Minecraft</option>
+
+</select>
+
+<label>Explica lo que necesitas</label>
+<textarea id="detalles"></textarea>
+
+</div>
+
+<!-- PASO 3 -->
+
+<div class="step">
+
+<div id="pluginField" class="hidden">
+
+<label>Plugin</label>
+<input type="text" id="plugin" placeholder="Ej: LuckPerms">
+
+<label>Versión del plugin / servidor</label>
+<input type="text" id="version" placeholder="Ej: 1.20.4">
+
+</div>
+
+<label>¿Deseas dejar una propina?</label>
+
+<select id="propina">
+<option>No</option>
+<option>1€</option>
+<option>2€</option>
+<option>5€</option>
+<option>10€</option>
+</select>
+
+<label>¿Cómo nos has conocido?</label>
+
+<select id="origen">
+<option>Discord</option>
+<option>YouTube</option>
+<option>TikTok</option>
+<option>Amigo</option>
+<option>Otro</option>
+</select>
+
+</div>
+
+<div class="buttons">
+
+<button type="button" onclick="prev()">Atrás</button>
+<button type="button" onclick="next()">Siguiente</button>
+
+</div>
+
+</form>
+
+<div class="success" id="success">
+
+<h2>Solicitud enviada</h2>
+<p>Revisaremos tu solicitud pronto.</p>
+
+</div>
+
+<div class="footer">
+© La Comunidad De Los Devs
+</div>
+
+</div>
+
+<script>
+
+const webhook="https://discord.com/api/webhooks/1482668228739203132/oyasCbPoRDfuTfk9CfrflNvm1ctd5dBaqfW-7ZlQg8xp3qwJb-B_ke_9mRcnR6Ki9hqC";
+
+let step=0;
+const steps=document.querySelectorAll(".step");
+const bar=document.getElementById("bar");
+
+function showStep(){
+
+steps.forEach(s=>s.classList.remove("active"));
+steps[step].classList.add("active");
+
+bar.style.width=((step+1)/steps.length)*100+"%";
+
+}
+
+function next(){
+
+if(step<steps.length-1){
+step++;
+showStep();
+}else{
+submitForm();
+}
+
+}
+
+function prev(){
+
+if(step>0){
+step--;
+showStep();
+}
+
+}
+
+document.getElementById("servicio").addEventListener("change",function(){
+
+const value=this.value;
+
+if(value==="Config plugin Minecraft"){
+document.getElementById("pluginField").classList.remove("hidden");
+}else{
+document.getElementById("pluginField").classList.add("hidden");
+}
+
+});
+
+async function submitForm(){
+
+const nombre=document.getElementById("nombre").value;
+const correo=document.getElementById("correo").value;
+const discord=document.getElementById("discord").value;
+const servicio=document.getElementById("servicio").value;
+const detalles=document.getElementById("detalles").value;
+const plugin=document.getElementById("plugin").value;
+const version=document.getElementById("version").value;
+const propina=document.getElementById("propina").value;
+const origen=document.getElementById("origen").value;
+
+const mensaje={
+embeds:[{
+title:"Nueva solicitud — La Comunidad De Los Devs",
+color:5814783,
+fields:[
+{name:"Nombre",value:nombre||"No indicado"},
+{name:"Correo",value:correo||"No indicado"},
+{name:"Discord",value:discord||"No indicado"},
+{name:"Servicio",value:servicio||"No indicado"},
+{name:"Detalles",value:detalles||"No indicado"},
+{name:"Plugin",value:plugin||"No aplica"},
+{name:"Versión",value:version||"No aplica"},
+{name:"Propina",value:propina||"No"},
+{name:"Origen",value:origen||"No indicado"}
+]
+}]
+};
+
+await fetch(webhook,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(mensaje)
+});
+
+document.getElementById("form").style.display="none";
+document.getElementById("success").style.display="block";
+
+}
+
+</script>
+
+</body>
+</html>
